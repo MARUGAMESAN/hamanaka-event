@@ -1,0 +1,90 @@
+[
+ {
+  "id": "2026-12-07/s_today_2026-12-07",
+  "date": "2026-12-07",
+  "time": "7:00",
+  "kind": "story",
+  "type": "ストーリーズ",
+  "label": "今日のイベント 12/7（月）（1件）",
+  "files": [
+   "https://marugamesan.github.io/hamanaka-event/ig/2026-12-07/s_today_2026-12-07.jpg"
+  ],
+  "caption": ""
+ },
+ {
+  "id": "2026-12-07/s_week",
+  "date": "2026-12-07",
+  "time": "7:00",
+  "kind": "story",
+  "type": "ストーリーズ",
+  "label": "今週のイベント（3件）",
+  "files": [
+   "https://marugamesan.github.io/hamanaka-event/ig/2026-12-07/s_week.jpg"
+  ],
+  "caption": ""
+ },
+ {
+  "id": "2026-12-07/carousel",
+  "date": "2026-12-07",
+  "time": "7:00",
+  "kind": "carousel",
+  "type": "カルーセル",
+  "label": "今週のはまなか（3件・5枚）",
+  "files": [
+   "https://marugamesan.github.io/hamanaka-event/ig/2026-12-07/c_01.jpg",
+   "https://marugamesan.github.io/hamanaka-event/ig/2026-12-07/c_02.jpg",
+   "https://marugamesan.github.io/hamanaka-event/ig/2026-12-07/c_03.jpg",
+   "https://marugamesan.github.io/hamanaka-event/ig/2026-12-07/c_04.jpg",
+   "https://marugamesan.github.io/hamanaka-event/ig/2026-12-07/c_05.jpg"
+  ],
+  "caption": "📅 今週のはまなか（12/7〜12/13）\n\n浜中町で今週開かれるイベントは 3件 です✨\nスワイプしてチェックしてください👉\n\n・12/7（月）ウニツアー(ウニ丼作り体験) 11:00\n・12/11（金）ウニツアー(ウニ丼作り体験) 11:00\n・12/12（土）霧多布湿原センタークリスマスイベント 9:30\n\nくわしい内容・申し込みは、プロフィールのリンク（はまなかイベントカレンダー）から。\n🔗 https://marugamesan.github.io/hamanaka-event/\n公式LINEで「今週」と送ると、いつでもイベント情報が届きます。\n\n#浜中町 #霧多布 #はまなか #浜中町イベント #釧路イベント #道東イベント #北海道イベント #霧多布湿原 #はまなかイベントカレンダー"
+ },
+ {
+  "id": "2026-12-07/s_today_2026-12-11",
+  "date": "2026-12-11",
+  "time": "7:00",
+  "kind": "story",
+  "type": "ストーリーズ",
+  "label": "今日のイベント 12/11（金）（1件）",
+  "files": [
+   "https://marugamesan.github.io/hamanaka-event/ig/2026-12-07/s_today_2026-12-11.jpg"
+  ],
+  "caption": ""
+ },
+ {
+  "id": "2026-12-07/s_weekend",
+  "date": "2026-12-11",
+  "time": "7:00",
+  "kind": "story",
+  "type": "ストーリーズ",
+  "label": "今週末のイベント（1件）",
+  "files": [
+   "https://marugamesan.github.io/hamanaka-event/ig/2026-12-07/s_weekend.jpg"
+  ],
+  "caption": ""
+ },
+ {
+  "id": "2026-12-07/s_today_2026-12-12",
+  "date": "2026-12-12",
+  "time": "7:00",
+  "kind": "story",
+  "type": "ストーリーズ",
+  "label": "今日のイベント 12/12（土）（1件）",
+  "files": [
+   "https://marugamesan.github.io/hamanaka-event/ig/2026-12-07/s_today_2026-12-12.jpg"
+  ],
+  "caption": ""
+ },
+ {
+  "id": "2026-12-07/s_today_2026-12-13",
+  "date": "2026-12-13",
+  "time": "7:00",
+  "kind": "story",
+  "type": "ストーリーズ",
+  "label": "今日のイベント 12/13（日）（1件）",
+  "files": [
+   "https://marugamesan.github.io/hamanaka-event/ig/2026-12-07/s_today_2026-12-13.jpg"
+  ],
+  "caption": ""
+ }
+]
