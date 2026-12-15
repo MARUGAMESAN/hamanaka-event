@@ -170,7 +170,7 @@ function shareImagesInRow_(sh, row) {
 }
 
 function findResponseSheet_(ss) {
-  const s = ss.getSheets().find(sh => sh.getFormUrl());
+  const s = ss.getSheets().find(sh => sh.getFormUrl() && colOf_(headers_(sh), ["イベント名"]));
   if (!s) throw new Error("フォームの回答シートが見つかりません。フォームの「回答」→「スプレッドシートにリンク」で作ったスプレッドシートから実行してください。");
   return s;
 }
