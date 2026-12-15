@@ -66,6 +66,7 @@
         capacity: r.capacity || "",
         deadline: normDate(r.deadline),
         apply: r.apply || "",
+        applyUrl: safeUrl(r.apply_url),
         desc: r.description || "",
         organizer: r.organizer || "",
         posted: normDate(r.posted) || "2000-01-01",
@@ -246,6 +247,7 @@
   function openModal(id) {
     const e = EVENTS.find(x => x.id === id); if (!e) return;
     const url = safeUrl(e.apply);
+    const applyUrl = e.applyUrl !== url ? e.applyUrl : "";  // 申込方法と同じURLなら二重に出さない
     const rows = [
       ["日時", whenOf(e) + (e.date && e.time ? " " + esc(e.time) : "")],
       ["場所", esc(e.place)], ["参加費", esc(e.price)], ["定員", esc(e.capacity)],
@@ -259,6 +261,7 @@
       <p>${esc(e.desc)}</p>
       <dl>${rows.map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join("")}</dl>
       ${url ? `<a class="cta" href="${esc(url)}" target="_blank" rel="noopener">申し込み・詳細はこちら</a>` : ""}
+      ${applyUrl ? `<a class="cta" href="${esc(applyUrl)}" target="_blank" rel="noopener">申し込みページを開く</a>` : ""}
       ${e.tentative ? '<div class="note">日程は予定です。変更になる場合があります。</div>' : ""}
       <div class="share">
         <p class="share-ttl">このイベントを共有する</p>
