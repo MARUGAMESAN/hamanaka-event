@@ -127,6 +127,19 @@
     return out;
   }
 
+  // 曜日と時間の組。2つ目（曜日で時間が違う・同じ日に2回）は任意。2つ目の曜日が空なら、1つ目と同じ曜日とみなす
+  function slotsOf(r) {
+    const out = [{ text: r.daysText, days: parseDays(r.daysText), time: r.time }];
+    if (r.days2Text || r.time2) out.push({ text: r.days2Text || r.daysText, days: parseDays(r.days2Text || r.daysText), time: r.time2 });
+    return out;
+  }
+  // その曜日のいつもの時間（同じ日に2回あれば「10:00〜12:00、19:00〜21:00」。どの曜日でもない日は1つ目の時間）
+  function usualTime(r, d) {
+    const ts = r.slots.filter(s => s.time && s.days.includes(d.getDay())).map(s => s.time);
+    if (!ts.length) return r.slots.some(s => s.days.includes(d.getDay())) ? "" : r.time;
+    return [...new Set(ts)].sort((a, b) => parseInt(a, 10) - parseInt(b, 10)).join("、");
+  }
+
   function normalizeRegular(list) {
     return (list || [])
       .map(r => ({
@@ -135,7 +148,8 @@
         catName: rcatOf(r.category || r["カテゴリ"]).label,
         daysText: r.weekdays || r["曜日"] || "",
         freqText: r.frequency || r["頻度"] || "",
-        time: r.time || r["時間"] || "",
+        time: String(r.time || r["時間"] || "").replace(/^〜$/, ""),
+        days2Text: String(r.weekdays2 || "").trim(), time2: String(r.time2 || "").replace(/^〜$/, "").trim(),
         place: r.place || r["場所"] || "",
         target: r.target || r["対象"] || "",
         price: r.price || r["参加費"] || "",
@@ -146,7 +160,10 @@
         sched: parseSchedule(r.schedule)
       }))
       .filter(r => r.name.trim())
-      .map((r, i) => Object.assign(r, { id: "rg" + i, days: parseDays(r.daysText), freq: parseFreq(r.freqText) }));
+      .map((r, i) => {
+        const slots = slotsOf(r);
+        return Object.assign(r, { id: "rg" + i, slots, days: [...new Set(slots.flatMap(s => s.days))].sort(), freq: parseFreq(r.freqText) });
+      });
   }
 
   // 主催者がその月の活動日を入力しているか
@@ -154,7 +171,7 @@
   // 主催者が「この日にやる」と入力した日か
   const fixedOn = (r, d) => { const m = monthFixed(r, d); return !!m && ymd(d) in m; };
   // その日の時間（その日だけ変更があればそちら）
-  const timeOn = (r, d) => { const m = monthFixed(r, d); return (m && m[ymd(d)]) || r.time; };
+  const timeOn = (r, d) => { const m = monthFixed(r, d); return (m && m[ymd(d)]) || usualTime(r, d); };
 
   // その日に活動があるか（入力済みの月は入力された日だけ、それ以外の月はいつもの曜日）
   function occursOn(r, d) {
@@ -168,11 +185,10 @@
     return r.freq.nth.includes(n) || (last && r.freq.nth.includes(-1));
   }
 
-  // 「毎週 水曜 19:00〜21:00」
+  // 「毎週 水曜 19:00〜21:00」「毎週 火曜 19:00〜21:00／土曜 9:00〜11:00」
   function whenText(r) {
-    const days = r.days.length ? r.days.map(i => WD[i]).join("・") + "曜" : r.daysText;
-    const f = r.freqText || "毎週";
-    return [f, days, r.time].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
+    const part = s => [s.days.length ? s.days.map(i => WD[i]).join("・") + "曜" : s.text, s.time].filter(Boolean).join(" ");
+    return [r.freqText || "毎週", r.slots.map(part).filter(Boolean).join("／")].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
   }
 
   // 問い合わせ先の文字から、Instagram・URL・メール・電話を見つけてボタン用の情報にする（いくつ書いてあってもよい）
@@ -324,6 +340,6 @@
   window.HC = {
     CFG, WD, esc, pad, ymd, parse, addDays, today, TODAY, jp, jpRange, normDate, truthy, safeUrl, holidayName,
     OAREAS, loadOutside, outsideUpcoming, monthsFromNow,
-    parseCSV, loadRows, RCATS, rcatOf, loadRegular, occursOn, usualOn, fixedOn, timeOn, parseSchedule, whenText, contactLinks, pickForTop, copyText, toast
+    parseCSV, loadRows, RCATS, rcatOf, loadRegular, occursOn, usualOn, fixedOn, timeOn, usualTime, parseSchedule, whenText, contactLinks, pickForTop, copyText, toast
   };
 })();

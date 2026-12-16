@@ -161,7 +161,10 @@ function lineDayText_(d, label) {
   else out.push("掲載されているイベントはありません。");
   if (regs.length) {
     out.push("", "🔁 定期活動・サークル");
-    regs.slice(0, LINE_MAX_CIRCLES).forEach(r => out.push(`・${r.name}${r.time ? "　" + r.time : ""}${r.place ? "\n　📍" + r.place : ""}`));
+    regs.slice(0, LINE_MAX_CIRCLES).forEach(r => {
+      const t = lineTimeOn_(r, d);
+      out.push(`・${r.name}${t ? "　" + t : ""}${r.place ? "\n　📍" + r.place : ""}`);
+    });
   }
   out.push("", "カレンダーはこちら👇", LINE_SITE);
   return out.join("\n");
@@ -240,12 +243,18 @@ function lineRegulars_() {
     .filter(r => String(r.name || "").trim())
     .map(r => {
       const daysText = String(r.weekdays || ""), freqText = String(r.frequency || "");
+      const time = v => String(v || "").replace(/^〜$/, "").trim();
+      // 曜日と時間の組。2つ目（曜日で時間が違う・同じ日に2回）は任意。2つ目の曜日が空なら、1つ目と同じ曜日とみなす
+      const slots = [{ text: daysText, days: lineParseDays_(daysText), time: time(r.time) }];
+      const days2 = String(r.weekdays2 || "").trim() || daysText;
+      if (String(r.weekdays2 || "").trim() || time(r.time2)) slots.push({ text: days2, days: lineParseDays_(days2), time: time(r.time2) });
       return {
         name: String(r.name).trim(),
         daysText: daysText, freqText: freqText,
-        time: String(r.time || "").replace(/^〜$/, "").trim(),
+        slots: slots,
         place: String(r.place || "").trim(),
-        days: lineParseDays_(daysText),
+        days: slots.reduce((a, s) => a.concat(s.days), []),
+        sched: lineSchedule_(r.schedule),
         freq: lineParseFreq_(freqText)
       };
     });
@@ -269,7 +278,31 @@ function lineParseFreq_(v) {
   if (/最終/.test(s)) nth.push(-1);
   return { weekly: false, nth: nth };
 }
+// 主催者が月ごとに入力した活動日。「2027-01:6,13@14:00-16:00|2027-02:なし」→ { "2027-01": { 6: "", 13: "14:00〜16:00" }, "2027-02": {} }
+function lineSchedule_(v) {
+  const out = {};
+  String(v || "").split("|").forEach(p => {
+    const m = p.trim().match(/^(\d{4}-\d{2}):(.*)$/);
+    if (!m) return;
+    const days = out[m[1]] = {};
+    m[2].split(",").forEach(t => {
+      const x = t.trim().match(/^(\d{1,2})(?:@(\d{1,2}:\d{2})-(\d{1,2}:\d{2})?)?$/);
+      if (x) days[+x[1]] = x[2] ? `${x[2]}〜${x[3] || ""}` : "";
+    });
+  });
+  return out;
+}
+// その日の時間（主催者がその日だけ変えていればそちら、なければその曜日のいつもの時間）
+function lineTimeOn_(r, d) {
+  const m = r.sched[lineYmd_(d).slice(0, 7)];
+  if (m && m[d.getDate()]) return m[d.getDate()];
+  const on = r.slots.filter(s => s.days.indexOf(d.getDay()) >= 0);
+  if (!on.length) return r.slots[0].time;
+  return on.map(s => s.time).filter((t, i, a) => t && a.indexOf(t) === i).sort((a, b) => parseInt(a, 10) - parseInt(b, 10)).join("、");
+}
 function lineOccursOn_(r, d) {
+  const m = r.sched[lineYmd_(d).slice(0, 7)];
+  if (m) return d.getDate() in m;  // 主催者が入力した月は、その日だけ
   if (r.days.indexOf(d.getDay()) < 0) return false;
   if (r.freq.weekly) return true;
   const n = Math.ceil(d.getDate() / 7);
@@ -277,8 +310,8 @@ function lineOccursOn_(r, d) {
   return r.freq.nth.indexOf(n) >= 0 || (last && r.freq.nth.indexOf(-1) >= 0);
 }
 function lineWhen_(r) {
-  const days = r.days.length ? r.days.map(i => LINE_WD[i]).join("・") + "曜" : r.daysText;
-  return [r.freqText || "毎週", days, r.time].filter(Boolean).join(" ");
+  const part = s => [s.days.length ? s.days.map(i => LINE_WD[i]).join("・") + "曜" : s.text, s.time].filter(Boolean).join(" ");
+  return [r.freqText || "毎週", r.slots.map(part).filter(Boolean).join("／")].filter(Boolean).join(" ");
 }
 
 /* ---------- 日付まわり ---------- */

@@ -16,6 +16,7 @@
   };
   const usualDays = m => { const o = {}; datesOf(m).forEach(d => { if (H.usualOn(circle, d)) o[H.ymd(d)] = ""; }); return o; };
   const toDays = saved => { const o = {}; Object.keys(saved).forEach(k => { o[k] = saved[k].replace("〜", "-"); }); return o; };
+  const usualOf = k => H.usualTime(circle, H.parse(k));  // その曜日のいつもの時間
   const showTime = t => t.replace("-", "〜");
 
   async function call(body) {
@@ -48,11 +49,11 @@
       const t = s.days[k], d = H.parse(k);
       const head = `<b>${d.getDate()}日（${H.WD[d.getDay()]}）</b>`;
       if (openTime === k) {
-        const [a, b] = (t || circle.time.replace("〜", "-")).split("-");
+        const [a, b] = (t || usualOf(k).split("、")[0].replace("〜", "-")).split("-");
         const v = x => /^\d{1,2}:\d{2}$/.test(x || "") ? x.padStart(5, "0") : "";
         return `<div class="ce-row">${head}<input type="time" id="t1" aria-label="開始時間" value="${v(a)}">〜<input type="time" id="t2" aria-label="終了時間" value="${v(b)}"><button type="button" data-ok="${k}">決定</button></div>`;
       }
-      return `<div class="ce-row">${head}<span class="t">${H.esc(t ? showTime(t) : circle.time || "時間の登録なし")}</span><button type="button" data-t="${k}">時間を変える</button>${t ? `<button type="button" data-reset="${k}">元の時間</button>` : ""}</div>`;
+      return `<div class="ce-row">${head}<span class="t">${H.esc(t ? showTime(t) : usualOf(k) || "時間の登録なし")}</span><button type="button" data-t="${k}">時間を変える</button>${t ? `<button type="button" data-reset="${k}">元の時間</button>` : ""}</div>`;
     }).join("") || `<div class="ce-row">${picked.length ? "この月のこれからの活動日はありません。" : "この月はお休みとして表示されます。"}</div>`;
     const ms = targets();
     $("saveBtn").disabled = !ms.length;
@@ -78,7 +79,7 @@
       const a = $("t1").value, z = $("t2").value;
       if (!a || (z && z <= a)) { msg("saveMsg", !a ? "開始時間を入れてください。" : "終了時間は開始時間より後にしてください。", false); return; }
       const t = `${a}-${z}`.replace(/(^|-)0/g, "$1");
-      M[cur].days[b.dataset.ok] = t === circle.time.replace("〜", "-") ? "" : t;
+      M[cur].days[b.dataset.ok] = t === usualOf(b.dataset.ok).replace("〜", "-") ? "" : t;
       openTime = ""; touch();
     }
     render();
