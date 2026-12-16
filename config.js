@@ -19,7 +19,7 @@ window.SITE_CONFIG = {
 
   // サークルの主催者が活動日を入力するページ（circle.html）の保存先。Apps Script のウェブアプリのURL
   // 空のままだと「活動日を入力する」ボタンは表示されません
-  CIRCLE_API_URL: "",
+  CIRCLE_API_URL: "https://script.google.com/macros/s/AKfycbzys1YCV8ohc_ZceunZVJ1TqzvERR_PzaP0Uf_ZXCnhPKUgThkq2qGINVr2WY9L4aDE/exec",
 
   // 町外イベント：スプレッドシート「町外_公開用」タブを「ウェブに公開（CSV）」したURL
   // 空のままだと data/outside.json を読み込みます
