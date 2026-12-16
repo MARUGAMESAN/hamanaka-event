@@ -9,6 +9,8 @@
 | `index.html` / `style.css` / `app.js` | サイト本体 |
 | `config.js` | **設定ファイル**（スプレッドシートとフォームのURLを貼る） |
 | `data/events.json` | 予備のデータ。`SHEET_CSV_URL` が空、または読み込みに失敗したときに使う |
+| `circle.html` / `circle.js` | サークルの主催者が、合言葉で月ごとの活動日を入力するページ |
+| `gas/circle-api.gs` | その保存を受け取る Apps Script（LINE とは別のプロジェクト） |
 | `img/favicon.svg` | ブラウザのタブに出るアイコン |
 | `img/ogp.png` | LINE・X などでURLを共有したときに出る画像（1200×630） |
 | `gas/setup.gs` | 申請フォームの回答シートとサイトをつなぐ Apps Script（リポジトリに置かなくてもOK） |

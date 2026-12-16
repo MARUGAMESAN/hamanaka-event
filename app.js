@@ -101,7 +101,9 @@
   const tag = c => `<span class="tag" style="background:${c.bg};color:${c.fg}">${esc(c.label)}</span>`;
   const dot = c => `<span class="dot" style="background:${c.color}"></span>`;
   const where = e => esc(e.time) + (e.time && e.place ? "｜" : "") + esc(e.place);
-  const regOn = d => showRegular ? REGULAR.filter(r => window.HC.occursOn(r, d)) : [];
+  // 主催者が日付を入力した活動はいつも表示。いつもの曜日だけの活動は「表示」をオンにしたときだけ
+  const regShown = (r, d) => window.HC.fixedOn(r, d) || (showRegular && window.HC.occursOn(r, d));
+  const regOn = d => REGULAR.filter(r => regShown(r, d));
 
   function renderYouth() {
     const up = dated.filter(e => e.cat.key === "youth" && lastDay(e) >= TODAY);
@@ -140,9 +142,9 @@
       <h4>${esc(e.title)}</h4><div class="date-line">${whenOf(e)}</div><div class="meta">${where(e)}</div></div>${e.images.length ? `<img class="thumb" src="${esc(e.images[0].thumb)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</div>`;
   }
   // 定期活動の行（点線・控えめ）
-  const rgRow = (r, label) => `<a class="ev rg" href="regular.html#${r.id}"><div class="rg-when">${esc(label)}</div><div>
+  const rgRow = (r, label, d) => `<a class="ev rg" href="regular.html#${r.id}"><div class="rg-when">${esc(label)}</div><div>
       <span class="tag" style="background:${r.cat.bg};color:${r.cat.fg}">${esc(r.cat.label)}</span> <span class="tag rg-tag">定期活動</span>
-      <h4>${esc(r.name)}</h4><div class="meta">${esc(window.HC.whenText(r))}${r.place ? "｜" + esc(r.place) : ""}</div></div></a>`;
+      <h4>${esc(r.name)}</h4><div class="meta">${esc([window.HC.timeOn(r, d), r.place].filter(Boolean).join("｜"))}</div></div></a>`;
   const slimRow = e => `<button class="slim ${e.cat.key === "youth" ? "y" : ""}" data-id="${e.id}">
       <span class="s-date">${whenOf(e)}</span>
       <span class="s-main"><span class="s-title">${esc(e.title)}</span>${tag(e.cat)}</span>
@@ -155,16 +157,15 @@
     regs = regs || [];
     // カレンダー下の一覧は細い1行（日付・タイトル・ジャンル）。画像や場所はタップして詳細で見る
     const body = evs.map(slimRow).join("") + regs.map(x => slimRgRow(x.r, x.label)).join("");
-    $("listArea").innerHTML = `<p class="list-title">${title}<span class="list-n">${evs.length}件</span></p><div class="slim-list">${body || `<div class="empty">${emptyMsg}</div>`}</div>`;
+    $("listArea").innerHTML = `<p class="list-title">${title}<span class="list-n">${evs.length}件${regs.length ? `＋定期活動${regs.length}件` : ""}</span></p><div class="slim-list">${body || `<div class="empty">${emptyMsg}</div>`}</div>`;
   }
   // 期間中の定期活動（同じ活動は1回だけ、最初の日を表示）
   function regsBetween(s, e) {
-    if (!showRegular) return [];
     const out = [];
     REGULAR.forEach(r => {
       const ds = [];
-      for (let d = new Date(s); d <= e; d = addDays(d, 1)) if (window.HC.occursOn(r, d)) ds.push(d);
-      if (ds.length) out.push({ r, label: ds.length === 1 ? jp(ds[0]) : `${ds.length}回（${ds.map(d => d.getDate() + "日").join("・")}）` });
+      for (let d = new Date(s); d <= e; d = addDays(d, 1)) if (regShown(r, d)) ds.push(d);
+      if (ds.length) out.push({ r, label: ds.length === 1 ? [jp(ds[0]), window.HC.timeOn(r, ds[0])].filter(Boolean).join(" ") : `${ds.length}回（${ds.map(d => d.getDate() + "日").join("・")}）` });
     });
     return out;
   }
@@ -188,7 +189,7 @@
       <div class="cal-nav"><button class="navbtn" data-nav="-1" aria-label="前の月">‹</button>
         <h3>${y}年 ${m + 1}月</h3><button class="navbtn" data-nav="1" aria-label="次の月">›</button></div>
       <div class="grid">${WD.map((w, i) => `<div class="dow ${i === 0 ? "sun" : i === 6 ? "sat" : ""}">${w}</div>`).join("")}${cells}</div>
-      <div class="legend">${used.map(c => `<span>${dot(c)}${esc(c.label)}</span>`).join("")}${showRegular ? '<span><span class="dot rg"></span>定期活動</span>' : ""}<span><span class="hol-mark">祝</span>祝日（下線）</span><span>日付をタップすると、その日のイベントが開きます</span></div>`;
+      <div class="legend">${used.map(c => `<span>${dot(c)}${esc(c.label)}</span>`).join("")}${showRegular || REGULAR.some(r => Object.keys(r.sched).length) ? '<span><span class="dot rg"></span>定期活動</span>' : ""}<span><span class="hol-mark">祝</span>祝日（下線）</span><span>日付をタップすると、その日のイベントが開きます</span></div>`;
 
   }
 
@@ -213,17 +214,7 @@
   const eventUrl = e => `${SITE_URL}?e=${e.id}`;
   const shareText = e => `${e.title}\n${whenOf(e)}${e.date && e.time ? " " + e.time : ""}${e.place ? "\n" + e.place : ""}\n#はまなかイベントカレンダー`;
   let shareTarget = null;
-  function toast(msg) {
-    let t = document.querySelector(".toast");
-    if (!t) { t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
-    t.textContent = msg; t.classList.add("show");
-    clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200);
-  }
-  async function copyLink(url) {
-    try { await navigator.clipboard.writeText(url); }
-    catch (_) { const ta = document.createElement("textarea"); ta.value = url; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
-    toast("リンクをコピーしました");
-  }
+  const copyLink = url => window.HC.copyText(url, "リンクをコピーしました");
   async function doShare(kind) {
     const e = shareTarget; if (!e) return;
     const url = eventUrl(e);
@@ -239,7 +230,7 @@
     dayCtx = s;
     $("modal").innerHTML = `<button class="close" aria-label="閉じる">×</button>
       <p class="day-sub">${evs.length + regs.length}件</p><h3>${jp(s)}</h3>${holidayName(d) ? `<p class="hol-name">🎌 ${esc(holidayName(d))}</p>` : ""}
-      <div class="list day-list">${evs.map(evRow).join("") + regs.map(r => rgRow(r, "定期")).join("") || '<div class="empty">この日のイベントはありません</div>'}</div>`;
+      <div class="list day-list">${evs.map(evRow).join("") + regs.map(r => rgRow(r, "定期", d)).join("") || '<div class="empty">この日のイベントはありません</div>'}</div>`;
     $("modalBg").classList.add("open");
     $("modal").scrollTop = 0;
   }
@@ -376,7 +367,7 @@
     const shared = new URLSearchParams(location.search).get("e");
     if (shared) {
       if (EVENTS.some(e => e.id === shared)) openModal(shared);
-      else toast("このイベントは見つかりませんでした（終了または掲載終了の可能性があります）");
+      else window.HC.toast("このイベントは見つかりませんでした（終了または掲載終了の可能性があります）");
     }
   }).catch(err => {
     $("loading").textContent = "イベント情報を読み込めませんでした。時間をおいて再度お試しください。";

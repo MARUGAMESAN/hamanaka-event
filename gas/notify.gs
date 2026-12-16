@@ -37,10 +37,20 @@ function notifySubmission(e) {
   }
 
   const nv = (e && e.namedValues) || {};
+
+  // 電話番号の先頭の0や合言葉が、数字・日付に変わってしまうのを防ぐ（送られた文字のまま入れ直す）
+  if (kind === "circle") {
+    heads.forEach((h, i) => {
+      if (!/合言葉|問い合わせ先|連絡先/.test(h) || !nv[h]) return;
+      sh.getRange(row, i + 1).setNumberFormat("@").setValue(String(nv[h][0] || "").trim());
+    });
+  }
+
   const val = k => { const key = Object.keys(nv).find(x => x.indexOf(k) >= 0); return key ? String(nv[key][0] || "").trim() : ""; };
   const skip = ["掲載", "日程予定（未確定）", "管理メモ", "最終確認日"];
   const body = Object.keys(nv)
-    .filter(k => k && skip.indexOf(k) < 0 && String(nv[k].join("")).trim() !== "")
+    .filter(k => k && skip.indexOf(k) < 0 && k.indexOf("合言葉") < 0 &&  // 合言葉はメールに書かない
+      String(nv[k].join("")).trim() !== "")
     .map(k => "■ " + k + "\n" + nv[k].join(", "))
     .join("\n\n");
   const url = SpreadsheetApp.getActiveSpreadsheet().getUrl() + "#gid=" + sh.getSheetId();

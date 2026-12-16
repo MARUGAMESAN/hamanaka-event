@@ -63,6 +63,19 @@
     return res.ok ? res.json() : [];
   }
 
+  // 文字をコピーして、画面の下に短いお知らせを出す
+  function toast(msg) {
+    let t = document.querySelector(".toast");
+    if (!t) { t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200);
+  }
+  async function copyText(text, msg) {
+    try { await navigator.clipboard.writeText(text); }
+    catch (_) { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+    toast(msg);
+  }
+
   /* ---------- 定期活動・サークル ---------- */
   const RCATS = {
     "スポーツ":       { label: "スポーツ",       bg: "#e1effa", fg: "#1f5f95" },
@@ -97,6 +110,22 @@
     return { weekly: false, nth };
   }
 
+  // 主催者が月ごとに入力した活動日。「2027-01:6,13@14:00-16:00|2027-02:なし」
+  // → { "2027-01": { "2027-01-06": "", "2027-01-13": "14:00〜16:00" }, "2027-02": {} }
+  function parseSchedule(v) {
+    const out = {};
+    String(v || "").split("|").forEach(part => {
+      const m = part.trim().match(/^(\d{4}-\d{2}):(.*)$/);
+      if (!m) return;
+      const days = out[m[1]] = {};
+      m[2].split(",").forEach(t => {
+        const x = t.trim().match(/^(\d{1,2})(?:@(\d{1,2}:\d{2})-(\d{1,2}:\d{2})?)?$/);
+        if (x) days[`${m[1]}-${pad(x[1])}`] = x[2] ? `${x[2]}〜${x[3] || ""}` : "";
+      });
+    });
+    return out;
+  }
+
   function normalizeRegular(list) {
     return (list || [])
       .map(r => ({
@@ -112,14 +141,25 @@
         visit: truthy(r.visit != null ? r.visit : r["見学OK"]),
         contact: r.contact || r["問い合わせ先"] || "",
         checked: normDate(r.checked || r["最終確認日"]),
-        desc: r.description || r["説明"] || ""
+        desc: r.description || r["説明"] || "",
+        sched: parseSchedule(r.schedule)
       }))
       .filter(r => r.name.trim())
       .map((r, i) => Object.assign(r, { id: "rg" + i, days: parseDays(r.daysText), freq: parseFreq(r.freqText) }));
   }
 
-  // その日に活動があるか
+  // 主催者がその月の活動日を入力しているか
+  const monthFixed = (r, d) => r.sched[ymd(d).slice(0, 7)];
+  // 主催者が「この日にやる」と入力した日か
+  const fixedOn = (r, d) => { const m = monthFixed(r, d); return !!m && ymd(d) in m; };
+  // その日の時間（その日だけ変更があればそちら）
+  const timeOn = (r, d) => { const m = monthFixed(r, d); return (m && m[ymd(d)]) || r.time; };
+
+  // その日に活動があるか（入力済みの月は入力された日だけ、それ以外の月はいつもの曜日）
   function occursOn(r, d) {
+    return monthFixed(r, d) ? fixedOn(r, d) : usualOn(r, d);
+  }
+  function usualOn(r, d) {
     if (!r.days.includes(d.getDay())) return false;
     if (r.freq.weekly) return true;
     const n = Math.ceil(d.getDate() / 7);
@@ -134,14 +174,38 @@
     return [f, days, r.time].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
   }
 
-  // 問い合わせ先：URL・メール・電話ならリンクにする
-  function contactLink(v) {
-    const s = String(v || "").trim();
-    if (safeUrl(s)) return { href: s, label: "問い合わせる", ext: true };
-    if (/^[\w.+-]+@[\w-]+\.[\w.-]+$/.test(s)) return { href: "mailto:" + s, label: "メールで問い合わせ" };
-    const tel = s.replace(/[^\d+]/g, "");
-    if (/^[\d\-+()（） ]+$/.test(s) && tel.length >= 9) return { href: "tel:" + tel, label: "電話で問い合わせ" };
-    return null;
+  // 問い合わせ先の文字から、Instagram・URL・メール・電話を見つけてボタン用の情報にする（いくつ書いてあってもよい）
+  // text は画面に見せる文字、copy は「コピー」で入る文字
+  function contactLinks(v) {
+    const src = String(v || "").normalize("NFKC").trim();
+    const out = [], seen = {};
+    const add = x => { if (!seen[x.href]) { seen[x.href] = 1; out.push(x); } };
+    let s = src.replace(/(?:https?:\/\/|(?:www\.)?instagram\.com\/)[^\s、。，,<>"「」（）]+/gi, u => {
+      const url = /^http/i.test(u) ? u : "https://" + u;
+      const ig = url.match(/^https?:\/\/(?:www\.)?instagram\.com\/([\w.]+)/i);
+      const user = ig && !/^(p|reel|reels|stories|explore)$/i.test(ig[1]) ? ig[1] : "";
+      add(ig ? { kind: "ig", href: url, label: "Instagramで問い合わせ", text: user ? "@" + user : "", ext: true }
+        : { kind: "url", href: url, label: "問い合わせはこちら", text: "", ext: true });
+      return " ";
+    });
+    s = s.replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, a => { add({ kind: "mail", href: "mailto:" + a, label: "メールを送る", text: a, copy: a }); return " "; });
+    s = s.replace(/(^|[^\d])((?:\+81[-\s]?|0)\d{1,4}[-ー－ ()]{0,2}\d{1,4}[-ー－ ()]{0,2}\d{3,4})(?!\d)/g, (all, pre, t) => {
+      const tel = t.replace(/[^\d+]/g, "");
+      if (!/^(0\d{9,10}|\+81\d{9,10})$/.test(tel)) return all;
+      add({ kind: "tel", href: "tel:" + tel, label: "電話をかける", text: t.trim(), copy: tel });
+      return pre + " ";
+    });
+    // 「@アカウント名」だけの書き方は Instagram とみなす（LINE や X などと書いてあるときは除く）
+    if (/インスタ|instagram/i.test(s) || !/LINE|ライン|twitter|ツイッター|facebook|tiktok|(^|[^a-z])X([^a-z]|$)/i.test(s)) {
+      s.replace(/(^|[^\w.])@([A-Za-z0-9_.]{2,30})/g, (all, pre, id) => {
+        add({ kind: "ig", href: "https://www.instagram.com/" + id + "/", label: "Instagramで問い合わせ", text: "@" + id, ext: true });
+        return all;
+      });
+    }
+    // 「平日9時〜17時」「担当：〇〇」などの添え書きがあれば、元の文章もそのまま見せる
+    const rest = s.replace(/(^|[^\w.])@[\w.]+/g, " ").replace(/電話番号|電話|でんわ|メールアドレス|メール|インスタグラム|インスタ|アカウント|instagram|e-?mail|mail|tel/gi, "");
+    out.note = out.length && /[0-9A-Za-zぁ-んァ-ヶ一-龠]/.test(rest) ? String(v).trim() : "";
+    return out;
   }
 
   // トップの帯に出す順番：今日・明日にあるもの → 最近確認・更新したもの
@@ -259,6 +323,6 @@
   window.HC = {
     CFG, WD, esc, pad, ymd, parse, addDays, today, TODAY, jp, jpRange, normDate, truthy, safeUrl, holidayName,
     OAREAS, loadOutside, outsideUpcoming, monthsFromNow,
-    parseCSV, loadRows, RCATS, rcatOf, loadRegular, occursOn, whenText, contactLink, pickForTop
+    parseCSV, loadRows, RCATS, rcatOf, loadRegular, occursOn, usualOn, fixedOn, timeOn, parseSchedule, whenText, contactLinks, pickForTop, copyText, toast
   };
 })();

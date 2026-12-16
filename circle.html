@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>活動日の入力（サークル主催者用）｜はまなかイベントカレンダー</title>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0f2a44">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261217a">
+</head>
+<body>
+<header>
+  <nav class="topnav" aria-label="メニュー">
+    <div class="wrap">
+      <a class="brand" href="./">はまなかイベントカレンダー</a>
+      <div class="links">
+        <a href="./#calendar">イベント</a>
+        <a href="regular.html">定期活動・サークル</a>
+        <a href="outside.html">町外イベント</a>
+      </div>
+    </div>
+  </nav>
+  <div class="wrap page-head">
+    <h1>活動日の入力</h1>
+    <p class="lead">掲載中のサークルの主催者用です。月ごとの活動日を入れると、カレンダーに表示されます。</p>
+  </div>
+  <svg class="waves" viewBox="0 0 1200 46" preserveAspectRatio="none"><path d="M0,24 C150,46 300,4 450,22 C600,40 750,6 900,22 C1050,38 1125,16 1200,20 L1200,46 L0,46 Z" fill="#fbfaf7"/></svg>
+</header>
+
+<main class="wrap ce">
+  <form class="ce-box" id="login">
+    <label class="f">サークル<select id="circle" required><option value="">読み込み中…</option></select></label>
+    <label class="f">合言葉<input class="pw" id="pass" type="password" autocomplete="off" autocapitalize="off" maxlength="40" required></label>
+    <button class="cta" id="openBtn">カレンダーを開く</button>
+    <p class="ce-msg ng" id="loginMsg" role="alert"></p>
+    <p class="ce-help">合言葉は、掲載を申し込んだときに決めたものです。<span class="hidden" data-contact>忘れたときは <a data-contact-link target="_blank" rel="noopener">お問い合わせフォーム</a> からご連絡ください。登録されている連絡先へお知らせします。</span></p>
+  </form>
+
+  <section class="ce-box hidden" id="editor">
+    <h2 class="ce-name" id="cName"></h2>
+    <p class="ce-usual" id="cUsual"></p>
+    <div class="ce-months" id="months"></div>
+    <p class="ce-state" id="state"></p>
+    <div class="ce-grid" id="grid"></div>
+    <div class="ce-sub">
+      <button type="button" id="clearBtn">この月はお休み</button>
+      <button type="button" id="usualBtn">いつもの曜日に戻す</button>
+    </div>
+    <div id="rows"></div>
+    <button class="cta" id="saveBtn">保存する</button>
+    <p class="ce-msg" id="saveMsg" role="status"></p>
+  </section>
+</main>
+
+<footer>はまなかイベントカレンダー｜<span id="operator"></span></footer>
+<script src="config.js?v=20261217a"></script>
+<script src="common.js?v=20261217a"></script>
+<script src="circle.js?v=20261217a"></script>
+</body>
+</html>
