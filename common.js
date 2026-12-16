@@ -95,7 +95,8 @@
     const s = nk(v);
     if (/毎日/.test(s)) return [0, 1, 2, 3, 4, 5, 6];
     const out = [];
-    WD.forEach((w, i) => { if (s.includes(w)) out.push(i); });
+    const d = s.replace(/曜日|平日|祝日|休日/g, "");  // 「金曜日」の「日」を日曜と読まないように
+    WD.forEach((w, i) => { if (d.includes(w)) out.push(i); });
     if (/平日/.test(s)) [1, 2, 3, 4, 5].forEach(i => out.includes(i) || out.push(i));
     return out.sort();
   }

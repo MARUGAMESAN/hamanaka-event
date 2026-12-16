@@ -256,7 +256,8 @@ function lineParseDays_(v) {
   const s = String(v || "").normalize("NFKC").replace(/\s+/g, "");
   if (/毎日/.test(s)) return [0, 1, 2, 3, 4, 5, 6];
   const out = [];
-  LINE_WD.forEach((w, i) => { if (s.indexOf(w) >= 0) out.push(i); });
+  const d = s.replace(/曜日|平日|祝日|休日/g, "");  // 「金曜日」の「日」を日曜と読まないように
+  LINE_WD.forEach((w, i) => { if (d.indexOf(w) >= 0) out.push(i); });
   if (/平日/.test(s)) [1, 2, 3, 4, 5].forEach(i => { if (out.indexOf(i) < 0) out.push(i); });
   return out.sort();
 }
