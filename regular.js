@@ -63,7 +63,6 @@
 
   $("fTarget").addEventListener("change", e => { f.target = e.target.value; render(); });
   $("operator").textContent = H.CFG.OPERATOR || "";
-  if (H.safeUrl(H.CFG.FORM_URL)) $("postBtn").href = H.CFG.FORM_URL; else $("postBtn").classList.add("hidden");
   if (H.safeUrl(H.CFG.REGULAR_FORM_URL)) $("postRegBtn").href = H.CFG.REGULAR_FORM_URL;
   else { $("postRegBtn").classList.add("soon"); $("postRegBtn").textContent = "サークルを掲載（準備中）"; $("postRegBtn").removeAttribute("href"); }
 
