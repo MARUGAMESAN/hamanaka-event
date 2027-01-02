@@ -1,0 +1,67 @@
+[
+ {
+  "id": "2027-01-04/s_today_2027-01-04",
+  "date": "2027-01-04",
+  "time": "7:00",
+  "kind": "story",
+  "type": "ストーリーズ",
+  "label": "今日のイベント 1/4（月）（1件）",
+  "files": [
+   "https://marugamesan.github.io/hamanaka-event/ig/2027-01-04/s_today_2027-01-04.jpg"
+  ],
+  "caption": ""
+ },
+ {
+  "id": "2027-01-04/s_week",
+  "date": "2027-01-04",
+  "time": "7:00",
+  "kind": "story",
+  "type": "ストーリーズ",
+  "label": "今週のイベント（4件）",
+  "files": [
+   "https://marugamesan.github.io/hamanaka-event/ig/2027-01-04/s_week.jpg"
+  ],
+  "caption": ""
+ },
+ {
+  "id": "2027-01-04/carousel",
+  "date": "2027-01-04",
+  "time": "7:00",
+  "kind": "carousel",
+  "type": "カルーセル",
+  "label": "今週のはまなか（4件・6枚）",
+  "files": [
+   "https://marugamesan.github.io/hamanaka-event/ig/2027-01-04/c_01.jpg",
+   "https://marugamesan.github.io/hamanaka-event/ig/2027-01-04/c_02.jpg",
+   "https://marugamesan.github.io/hamanaka-event/ig/2027-01-04/c_03.jpg",
+   "https://marugamesan.github.io/hamanaka-event/ig/2027-01-04/c_04.jpg",
+   "https://marugamesan.github.io/hamanaka-event/ig/2027-01-04/c_05.jpg",
+   "https://marugamesan.github.io/hamanaka-event/ig/2027-01-04/c_06.jpg"
+  ],
+  "caption": "📅 今週のはまなか（1/4〜1/10）\n\n浜中町で今週開かれるイベントは 4件 です✨\nスワイプしてチェックしてください👉\n\n・1/4（月）浜中町新年公礼会 17:00\n・1/6（水）ハツラツ倶楽部わっはっは（役場） 13:30\n・1/7（木）浜中町消防団出初式 10:15\n・1/7（木）健康教室（姉別） 13:00\n\nくわしい内容・申し込みは、プロフィールのリンク（はまなかイベントカレンダー）から。\n🔗 https://marugamesan.github.io/hamanaka-event/\n公式LINEで「今週」と送ると、いつでもイベント情報が届きます。\n\n#浜中町 #霧多布 #はまなか #浜中町イベント #釧路イベント #道東イベント #北海道イベント #霧多布湿原 #はまなかイベントカレンダー"
+ },
+ {
+  "id": "2027-01-04/s_today_2027-01-06",
+  "date": "2027-01-06",
+  "time": "7:00",
+  "kind": "story",
+  "type": "ストーリーズ",
+  "label": "今日のイベント 1/6（水）（1件）",
+  "files": [
+   "https://marugamesan.github.io/hamanaka-event/ig/2027-01-04/s_today_2027-01-06.jpg"
+  ],
+  "caption": ""
+ },
+ {
+  "id": "2027-01-04/s_today_2027-01-07",
+  "date": "2027-01-07",
+  "time": "7:00",
+  "kind": "story",
+  "type": "ストーリーズ",
+  "label": "今日のイベント 1/7（木）（2件）",
+  "files": [
+   "https://marugamesan.github.io/hamanaka-event/ig/2027-01-04/s_today_2027-01-07.jpg"
+  ],
+  "caption": ""
+ }
+]
